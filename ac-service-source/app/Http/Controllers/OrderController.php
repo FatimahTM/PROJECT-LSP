@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Service;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
+/** Pelanggan: membuat pesanan & melihat status pesanan. */
+class OrderController extends Controller
+{
+    public function index()
+    {
+        $orders = Order::with(['service', 'payments'])
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return view('pelanggan.orders.index', compact('orders'));
+    }
+
+    public function create()
+    {
+        return view('pelanggan.orders.create', [
+            'services' => Service::orderBy('name')->get(),
+            'user' => auth()->user(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'service_id' => ['required', 'exists:services,id'],
+            'service_date' => ['required', 'date', 'after_or_equal:today'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:20'],
+            'address' => ['required', 'string', 'max:500'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $service = Service::findOrFail($data['service_id']);
+
+            Order::create($data + [
+                'user_id' => auth()->id(),
+                'total' => $service->price * $data['quantity'],
+                'status' => 'menunggu',
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Gagal membuat pesanan: '.$e->getMessage());
+
+            return back()->withInput()->with('error', 'Aplikasi bermasalah, pesanan gagal dibuat. Coba lagi nanti.');
+        }
+
+        return redirect()->route('pesanan.index')
+            ->with('success', 'Pesanan berhasil dikirim. Tunggu verifikasi admin.');
+    }
+}
