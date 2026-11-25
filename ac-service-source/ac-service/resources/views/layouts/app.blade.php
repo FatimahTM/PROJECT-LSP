@@ -6,39 +6,41 @@
     <title>@yield('title', 'Service AC')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/modern.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<body>
+<nav class="navbar navbar-expand-lg app-nav sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="{{ route('home') }}"><i class="bi bi-snow2"></i> Service AC</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <a class="navbar-brand fs-4" href="{{ route('home') }}"><i class="bi bi-snow2"></i> Service AC</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
                 @auth
                     @if(auth()->user()->isAdmin())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('admin.users.index') }}">Pendaftaran</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('admin.orders.index') }}">Pesanan</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('admin.payments.index') }}">Pembayaran</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('admin.pengumuman.index') }}">Pengumuman</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}"><i class="bi bi-people"></i> Pendaftaran</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}"><i class="bi bi-clipboard-check"></i> Pesanan</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}" href="{{ route('admin.payments.index') }}"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.pengumuman.*') ? 'active' : '' }}" href="{{ route('admin.pengumuman.index') }}"><i class="bi bi-megaphone"></i> Pengumuman</a></li>
                     @else
-                        <li class="nav-item"><a class="nav-link" href="{{ route('akun.status') }}">Status Akun</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('pesanan.index') }}">Pesanan Saya</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('pengumuman') }}">Pengumuman</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('akun.status') ? 'active' : '' }}" href="{{ route('akun.status') }}"><i class="bi bi-person-check"></i> Status Akun</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('pesanan.*', 'pembayaran.*') ? 'active' : '' }}" href="{{ route('pesanan.index') }}"><i class="bi bi-bag-check"></i> Pesanan Saya</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('pengumuman') ? 'active' : '' }}" href="{{ route('pengumuman') }}"><i class="bi bi-megaphone"></i> Pengumuman</a></li>
                     @endif
                 @endauth
             </ul>
-            <ul class="navbar-nav">
+            <ul class="navbar-nav align-items-lg-center gap-2">
                 @guest
                     <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Login</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Daftar</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ route('register') }}">Daftar</a></li>
                 @else
-                    <li class="nav-item"><span class="navbar-text me-3">{{ auth()->user()->name }}</span></li>
+                    <li class="nav-item"><span class="text-muted small"><i class="bi bi-person-circle"></i> {{ auth()->user()->name }}</span></li>
                     <li class="nav-item">
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button class="btn btn-outline-light btn-sm">Logout</button>
+                            <button class="btn btn-outline-primary btn-sm">Logout</button>
                         </form>
                     </li>
                 @endguest
@@ -47,11 +49,11 @@
     </div>
 </nav>
 
-<main class="container py-4">
+<main class="container py-4 py-md-5">
     @yield('content')
 </main>
 
-<footer class="text-center text-muted py-3 small">&copy; {{ date('Y') }} Service AC &middot; Proyek uji kompetensi Web Developer</footer>
+<footer class="app-footer text-center py-4 small">&copy; {{ date('Y') }} Service AC &middot; Proyek uji kompetensi Web Developer</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
