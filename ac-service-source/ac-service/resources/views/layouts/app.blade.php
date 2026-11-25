@@ -36,7 +36,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Login</a></li>
                     <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ route('register') }}">Daftar</a></li>
                 @else
-                    <li class="nav-item"><span class="text-muted small"><i class="bi bi-person-circle"></i> {{ auth()->user()->name }}</span></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('profil*') ? 'active' : '' }}" href="{{ route('profil') }}"><i class="bi bi-person-circle"></i> {{ auth()->user()->name }}</a></li>
                     <li class="nav-item">
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
