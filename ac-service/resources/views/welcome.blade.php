@@ -6,24 +6,27 @@
     $user = auth()->user();
     $orderUrl = ! $user ? route('register') : ($user->isAdmin() ? route('admin.orders.index') : route('pesanan.create'));
 
+    // [label, ikon, tujuan, angka penanda (jumlah yang perlu ditindaklanjuti)]
     if (! $user) {
+        // Pengunjung: pintasan ke bagian halaman ini (Daftar/Login sudah ada di atas)
         $quick = [
-            ['Daftar', 'bi-person-plus', route('register')],
-            ['Login', 'bi-box-arrow-in-right', route('login')],
+            ['Layanan & Harga', 'bi-tags', '#layanan', 0],
+            ['Cara Memesan', 'bi-list-check', '#cara-pesan', 0],
+            ['Pengumuman', 'bi-megaphone', '#pengumuman', 0],
         ];
     } elseif ($user->isAdmin()) {
         $quick = [
-            ['Pendaftaran', 'bi-people', route('admin.users.index')],
-            ['Pesanan', 'bi-clipboard-check', route('admin.orders.index')],
-            ['Pembayaran', 'bi-wallet2', route('admin.payments.index')],
-            ['Pengumuman', 'bi-megaphone', route('admin.pengumuman.index')],
+            ['Pendaftaran', 'bi-people', route('admin.users.index'), $badges['pendaftaran']],
+            ['Pesanan', 'bi-clipboard-check', route('admin.orders.index'), $badges['pesanan']],
+            ['Pembayaran', 'bi-wallet2', route('admin.payments.index'), $badges['pembayaran']],
+            ['Pengumuman', 'bi-megaphone', route('admin.pengumuman.index'), 0],
         ];
     } else {
         $quick = [
-            ['Pesan Baru', 'bi-plus-circle', route('pesanan.create')],
-            ['Pesanan Saya', 'bi-clipboard-check', route('pesanan.index')],
-            ['Pengumuman', 'bi-megaphone', route('pengumuman')],
-            ['Profil', 'bi-person', route('profil')],
+            ['Pesan Baru', 'bi-plus-circle', route('pesanan.create'), 0],
+            ['Pesanan Saya', 'bi-clipboard-check', route('pesanan.index'), $badges['pesanan_saya']],
+            ['Pengumuman', 'bi-megaphone', route('pengumuman'), 0],
+            ['Profil', 'bi-person', route('profil'), 0],
         ];
     }
 @endphp
@@ -57,11 +60,16 @@
 
 {{-- Akses cepat --}}
 <section class="app-card mb-4">
-    <h2 class="section-title">Akses Cepat</h2>
+    <h2 class="section-title">{{ $user ? 'Akses Cepat' : 'Jelajahi' }}</h2>
     <div class="quick-grid">
-        @foreach($quick as [$label, $icon, $url])
+        @foreach($quick as [$label, $icon, $url, $count])
             <a href="{{ $url }}" class="quick-item">
-                <span class="quick-icon"><i class="bi {{ $icon }}"></i></span>
+                <span class="quick-icon">
+                    <i class="bi {{ $icon }}"></i>
+                    @if($count > 0)
+                        <span class="quick-badge" title="{{ $count }} perlu ditindaklanjuti">{{ $count > 99 ? '99+' : $count }}</span>
+                    @endif
+                </span>
                 <span>{{ $label }}</span>
             </a>
         @endforeach
@@ -69,7 +77,7 @@
 </section>
 
 {{-- Layanan --}}
-<h2 class="section-title">Layanan Kami</h2>
+<h2 class="section-title" id="layanan">Layanan Kami</h2>
 <div class="row g-3 mb-4">
     @foreach($services as $service)
         <div class="col-md-4">
@@ -88,7 +96,7 @@
 </div>
 
 {{-- Cara pemesanan --}}
-<section class="app-card mb-4">
+<section class="app-card mb-4" id="cara-pesan">
     <h2 class="section-title">Cara Memesan</h2>
     <div class="steps">
         <div><b>1</b><span>Daftar &amp; tunggu akun diterima admin</span></div>
@@ -99,7 +107,7 @@
 </section>
 
 {{-- Pengumuman --}}
-<h2 class="section-title">Pengumuman Terbaru</h2>
+<h2 class="section-title" id="pengumuman">Pengumuman Terbaru</h2>
 @forelse($announcements as $a)
     <div class="info-card mb-2">
         <span class="info-icon"><i class="bi bi-megaphone"></i></span>

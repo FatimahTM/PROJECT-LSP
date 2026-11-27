@@ -173,3 +173,81 @@ a { color: var(--navy-2); }
   .list-card { flex-wrap: wrap; }
   .lc-side { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; text-align: left; }
 }
+
+/* ===== Variasi font & bayangan teks ===== */
+/* Judul memakai Poppins (tebal, membulat); teks biasa tetap Inter */
+h1, h2, h3, h4, h5, h6,
+.brand, .greet-name, .hero-title, .section-title, .lc-title, .lc-price, .page-head h1 {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  letter-spacing: -.01em;
+}
+
+/* Bayangan halus berlapis untuk semua judul */
+h1, h2, h3, .page-head h1, .section-title {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 4px 12px rgba(11, 42, 91, .14);
+}
+
+/* Logo: huruf tebal + bayangan ganda */
+.brand { font-weight: 800; text-shadow: 2px 2px 0 var(--sky), 0 6px 14px rgba(11, 42, 91, .2); }
+.brand-icon { box-shadow: 0 6px 14px rgba(11, 42, 91, .35); }
+
+/* Nama di sapaan beranda: gradasi navy-biru + bayangan */
+.greet { font-style: italic; letter-spacing: .02em; }
+.greet-name {
+  font-weight: 800;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  background: linear-gradient(90deg, var(--navy) 0%, #2f6fe0 60%, #22a6d8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 10px rgba(11, 42, 91, .18));
+}
+
+/* Judul di kartu navy: putih bercahaya + bayangan 3D */
+.hero-title {
+  font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  text-shadow:
+    0 1px 0 #9bb6e6,
+    0 2px 0 #6f93d4,
+    0 3px 0 #3f68b3,
+    0 8px 18px rgba(0, 0, 0, .45),
+    0 0 28px rgba(120, 180, 255, .35);
+}
+.hero-sub { font-style: italic; }
+.chip-light { font-family: 'Poppins', sans-serif; font-weight: 600; letter-spacing: .03em; }
+
+/* Judul bagian: garis aksen gradasi di bawahnya */
+.section-title { font-weight: 700; font-size: 1.2rem; position: relative; padding-bottom: .4rem; }
+.section-title::after {
+  content: "";
+  position: absolute; left: 0; bottom: 0;
+  width: 42px; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--navy), #22a6d8);
+}
+
+/* Judul halaman (Pesanan, Pembayaran, dll.) */
+.page-head h1 { font-weight: 800; font-size: clamp(1.6rem, 4vw, 2rem); }
+.page-head p { font-style: italic; }
+
+/* Harga & judul kartu */
+.lc-title, .tile-body h3 { font-weight: 700; }
+.lc-price, .tile-body strong { font-weight: 800; text-shadow: 0 2px 6px rgba(11, 42, 91, .15); }
+
+/* Akses cepat: angka penanda & gulir halus ke bagian halaman */
+html { scroll-behavior: smooth; }
+#layanan, #cara-pesan, #pengumuman { scroll-margin-top: 90px; }
+.quick-icon { position: relative; }
+.quick-badge {
+  position: absolute; top: -4px; right: -6px;
+  min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px; border: 2px solid #fff;
+  background: #e5484d; color: #fff;
+  font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center;
+  box-shadow: 0 4px 10px rgba(229, 72, 77, .4);
+}
+
+/* Panel login/daftar */
+.auth-side h3 { font-weight: 800; text-shadow: 0 3px 0 rgba(0, 0, 0, .2), 0 8px 20px rgba(0, 0, 0, .35); }
