@@ -2,6 +2,10 @@
 @section('title', 'Verifikasi Pendaftaran')
 
 @section('content')
+@php
+    // Waktu disimpan dalam UTC, ditampilkan dalam WIB
+    $wib = fn ($d, $f) => $d->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
+@endphp
 <div class="page-head">
     <div>
         <h1>Verifikasi Pendaftaran</h1>
@@ -15,6 +19,13 @@
     </div>
 </div>
 
+<div class="stat-row">
+    <div class="stat"><small>Total pelanggan</small><b>{{ $stats['total'] }}</b></div>
+    <div class="stat {{ $stats['menunggu'] > 0 ? 'hot' : '' }}"><small>Perlu diverifikasi</small><b>{{ $stats['menunggu'] }}</b></div>
+    <div class="stat"><small>Diterima</small><b>{{ $stats['diterima'] }}</b></div>
+    <div class="stat"><small>Ditolak</small><b>{{ $stats['ditolak'] }}</b></div>
+</div>
+
 @forelse($users as $u)
     <div class="list-card" data-status="{{ $u->status }}">
         <div class="avatar-lg">{{ strtoupper(mb_substr($u->name, 0, 1)) }}</div>
@@ -22,6 +33,7 @@
             <div class="lc-title">{{ $u->name }}</div>
             <div class="lc-meta"><i class="bi bi-envelope"></i>{{ $u->email }}</div>
             <div class="lc-meta"><i class="bi bi-telephone"></i>{{ $u->phone }} &nbsp;<i class="bi bi-geo-alt"></i>{{ $u->address }}</div>
+            <div class="lc-meta"><i class="bi bi-calendar-event"></i>Mendaftar {{ $wib($u->created_at, 'd M Y, H:i') }} WIB</div>
         </div>
         <div class="lc-side">
             <span class="status-chip st-{{ $u->status }}">{{ ucfirst($u->status) }}</span>

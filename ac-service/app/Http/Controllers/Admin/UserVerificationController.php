@@ -16,7 +16,16 @@ class UserVerificationController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('admin.users.index', compact('users'));
+        // Ringkasan untuk kartu statistik
+        $base = User::where('role', 'pelanggan');
+        $stats = [
+            'total' => (clone $base)->count(),
+            'menunggu' => (clone $base)->where('status', 'menunggu')->count(),
+            'diterima' => (clone $base)->where('status', 'diterima')->count(),
+            'ditolak' => (clone $base)->where('status', 'ditolak')->count(),
+        ];
+
+        return view('admin.users.index', compact('users', 'stats'));
     }
 
     public function update(Request $request, User $user): RedirectResponse

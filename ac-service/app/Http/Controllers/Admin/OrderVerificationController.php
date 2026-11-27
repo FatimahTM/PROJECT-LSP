@@ -11,12 +11,20 @@ class OrderVerificationController extends Controller
 {
     public function index()
     {
-        $orders = Order::with(['user', 'service'])
+        $orders = Order::with(['user', 'service', 'payments'])
             ->orderByRaw("FIELD(status, 'menunggu', 'diterima', 'selesai', 'ditolak')")
             ->latest()
             ->paginate(15);
 
-        return view('admin.orders.index', compact('orders'));
+        // Ringkasan untuk kartu statistik
+        $stats = [
+            'total' => Order::count(),
+            'menunggu' => Order::where('status', 'menunggu')->count(),
+            'diterima' => Order::where('status', 'diterima')->count(),
+            'selesai' => Order::where('status', 'selesai')->count(),
+        ];
+
+        return view('admin.orders.index', compact('orders', 'stats'));
     }
 
     public function update(Request $request, Order $order): RedirectResponse

@@ -4,7 +4,7 @@
 @section('content')
 @php
     // Waktu disimpan dalam UTC, ditampilkan dalam WIB
-    $wib = fn ($d, $f) => $d->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
+    $wib = fn ($d, $f) => $d->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
 @endphp
 <div class="page-head">
     <div>
@@ -20,35 +20,52 @@
     </div>
 </div>
 
+<div class="stat-row">
+    <div class="stat"><small>Total pesanan</small><b>{{ $stats['total'] }}</b></div>
+    <div class="stat {{ $stats['menunggu'] > 0 ? 'hot' : '' }}"><small>Perlu diverifikasi</small><b>{{ $stats['menunggu'] }}</b></div>
+    <div class="stat"><small>Sedang dikerjakan</small><b>{{ $stats['diterima'] }}</b></div>
+    <div class="stat"><small>Selesai</small><b>{{ $stats['selesai'] }}</b></div>
+</div>
+
 @forelse($orders as $o)
-    <div class="list-card" data-status="{{ $o->status }}">
-        <div class="avatar-lg"><i class="bi bi-wrench-adjustable"></i></div>
-        <div class="lc-body">
-            <div class="lc-title">#{{ $o->id }} &middot; {{ $o->service->name }} <span class="text-muted fw-normal">&times; {{ $o->quantity }} unit</span></div>
-            <div class="lc-meta"><i class="bi bi-person"></i>{{ $o->user->name }}</div>
-            <div class="lc-meta"><i class="bi bi-calendar-event"></i>{{ $o->service_date->format('d M Y') }} &nbsp;<i class="bi bi-geo-alt"></i>{{ $o->address }}</div>
-        </div>
-        <div class="lc-side">
-            <div class="lc-price">Rp {{ number_format($o->total, 0, ',', '.') }}</div>
-            <span class="status-chip st-{{ $o->status }}">{{ ucfirst($o->status) }}</span>
-            @if($o->completed_at)
-                <small class="text-muted">Dikonfirmasi pelanggan<br>{{ $wib($o->completed_at, 'd M Y, H:i') }} WIB</small>
-            @endif
-            @if($o->status === 'menunggu')
-                <div class="lc-actions">
-                    <form method="POST" action="{{ route('admin.orders.update', $o) }}">
-                        @csrf @method('PATCH')
-                        <input type="hidden" name="status" value="diterima">
-                        <button class="btn btn-accept">Terima</button>
-                    </form>
-                    <form method="POST" action="{{ route('admin.orders.update', $o) }}" data-confirm="Tolak pesanan #{{ $o->id }}?">
-                        @csrf @method('PATCH')
-                        <input type="hidden" name="status" value="ditolak">
-                        <button class="btn btn-reject">Tolak</button>
-                    </form>
+    <div class="list-card order-card" data-status="{{ $o->status }}">
+        <div class="oc-main">
+            {{-- Multimedia: foto layanan --}}
+            <img class="oc-photo" src="{{ asset($o->service->image) }}" alt="{{ $o->service->name }}">
+            <div class="oc-body">
+                <div class="oc-top">
+                    <span class="oc-no">PESANAN #{{ $o->id }}</span>
+                    <span class="status-chip st-{{ $o->status }}">{{ ucfirst($o->status) }}</span>
                 </div>
-            @endif
+                <h3>{{ $o->service->name }} <small>&times; {{ $o->quantity }} unit</small></h3>
+                <div class="lc-meta"><i class="bi bi-person"></i>{{ $o->user->name }} &middot; {{ $o->user->phone }}</div>
+                <div class="lc-meta"><i class="bi bi-calendar-event"></i>{{ $o->service_date->format('d M Y') }} &nbsp;<i class="bi bi-geo-alt"></i>{{ $o->address }}</div>
+                @if($o->completed_at)
+                    <div class="lc-meta"><i class="bi bi-check2-circle"></i>Dikonfirmasi pelanggan {{ $wib($o->completed_at, 'd M Y, H:i') }} WIB</div>
+                @endif
+            </div>
+            <div class="oc-price">
+                <small>TOTAL</small>
+                Rp {{ number_format($o->total, 0, ',', '.') }}
+            </div>
         </div>
+
+        @include('partials.order-track', ['o' => $o])
+
+        @if($o->status === 'menunggu')
+            <div class="oc-foot">
+                <form method="POST" action="{{ route('admin.orders.update', $o) }}">
+                    @csrf @method('PATCH')
+                    <input type="hidden" name="status" value="diterima">
+                    <button class="btn btn-accept">Terima Pesanan</button>
+                </form>
+                <form method="POST" action="{{ route('admin.orders.update', $o) }}" data-confirm="Tolak pesanan #{{ $o->id }}?">
+                    @csrf @method('PATCH')
+                    <input type="hidden" name="status" value="ditolak">
+                    <button class="btn btn-reject">Tolak</button>
+                </form>
+            </div>
+        @endif
     </div>
 @empty
     <div class="empty-state"><i class="bi bi-clipboard-check"></i>Belum ada pesanan.</div>

@@ -4,8 +4,9 @@
 @section('content')
 @php
     // Waktu disimpan dalam UTC, ditampilkan dalam WIB
-    $wib = fn ($d, $f) => $d->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
+    $wib = fn ($d, $f) => $d->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
 @endphp
+
 <div class="page-head">
     <div>
         <h1>Pesanan Saya</h1>
@@ -13,6 +14,14 @@
     </div>
     <a href="{{ route('pesanan.create') }}" class="btn btn-main"><i class="bi bi-plus-lg"></i> Pesan Baru</a>
 </div>
+
+<div class="stat-row">
+    <div class="stat"><small>Total pesanan</small><b>{{ $stats['total'] }}</b></div>
+    <div class="stat"><small>Sedang berjalan</small><b>{{ $stats['aktif'] }}</b></div>
+    <div class="stat"><small>Selesai</small><b>{{ $stats['selesai'] }}</b></div>
+    <div class="stat dk"><small>Total belanja</small><b>Rp {{ number_format($stats['belanja'], 0, ',', '.') }}</b></div>
+</div>
+
 <div class="filter-chips mb-3">
     <button class="active" data-f="all">Semua</button>
     <button data-f="menunggu">Menunggu</button>
@@ -23,27 +32,38 @@
 
 @forelse($orders as $o)
     @php $pay = $o->payments->sortByDesc('id')->first(); @endphp
-    <div class="list-card" data-status="{{ $o->status }}">
-        <div class="avatar-lg"><i class="bi bi-snow2"></i></div>
-        <div class="lc-body">
-            <div class="lc-title">{{ $o->service->name }} <span class="text-muted fw-normal">&times; {{ $o->quantity }} unit</span></div>
-            <div class="lc-meta"><i class="bi bi-hash"></i>Pesanan {{ $o->id }} &nbsp;<i class="bi bi-calendar-event"></i>{{ $o->service_date->format('d M Y') }}</div>
-            <div class="lc-meta"><i class="bi bi-geo-alt"></i>{{ $o->address }}</div>
-            @if($o->completed_at)
-                <div class="lc-meta"><i class="bi bi-check2-circle"></i>Selesai {{ $wib($o->completed_at, 'd M Y, H:i') }} WIB</div>
-            @endif
-        </div>
-        <div class="lc-side">
-            <div class="lc-price">Rp {{ number_format($o->total, 0, ',', '.') }}</div>
-            <div class="d-flex gap-1 flex-wrap justify-content-end">
-                <span class="status-chip st-{{ $o->status }}">Pesanan {{ $o->status }}</span>
-                @if($pay)
-                    <span class="status-chip st-{{ $pay->status }}">Bayar {{ $pay->status }}</span>
-                @else
-                    <span class="status-chip st-belum">Belum bayar</span>
+
+    <div class="list-card order-card" data-status="{{ $o->status }}">
+        <div class="oc-main">
+            {{-- Multimedia: foto layanan --}}
+            <img class="oc-photo" src="{{ asset($o->service->image) }}" alt="{{ $o->service->name }}">
+            <div class="oc-body">
+                <div class="oc-top">
+                    <span class="oc-no">PESANAN #{{ $o->id }}</span>
+                    <span class="status-chip st-{{ $o->status }}">{{ ucfirst($o->status) }}</span>
+                    @if($pay)
+                        <span class="status-chip st-{{ $pay->status }}">Bayar {{ $pay->status }}</span>
+                    @else
+                        <span class="status-chip st-belum">Belum bayar</span>
+                    @endif
+                </div>
+                <h3>{{ $o->service->name }} <small>&times; {{ $o->quantity }} unit</small></h3>
+                <div class="lc-meta"><i class="bi bi-calendar-event"></i>{{ $o->service_date->format('d M Y') }}</div>
+                <div class="lc-meta"><i class="bi bi-geo-alt"></i>{{ $o->address }}</div>
+                @if($o->completed_at)
+                    <div class="lc-meta"><i class="bi bi-check2-circle"></i>Selesai {{ $wib($o->completed_at, 'd M Y, H:i') }} WIB</div>
                 @endif
             </div>
-            <div class="lc-actions">
+            <div class="oc-price">
+                <small>TOTAL</small>
+                Rp {{ number_format($o->total, 0, ',', '.') }}
+            </div>
+        </div>
+
+        @include('partials.order-track', ['o' => $o])
+
+        @if($o->canBePaid() || $o->canBeCompleted())
+            <div class="oc-foot">
                 @if($o->canBePaid())
                     <a href="{{ route('pembayaran.create', $o) }}" class="btn btn-accept">Konfirmasi Bayar</a>
                 @endif
@@ -54,7 +74,7 @@
                     </form>
                 @endif
             </div>
-        </div>
+        @endif
     </div>
 @empty
     <div class="empty-state"><i class="bi bi-clipboard-check"></i>Belum ada pesanan.</div>

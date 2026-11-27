@@ -16,7 +16,15 @@ class PaymentVerificationController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('admin.payments.index', compact('payments'));
+        // Ringkasan untuk kartu statistik
+        $stats = [
+            'total' => Payment::count(),
+            'menunggu' => Payment::where('status', 'menunggu')->count(),
+            'diterima' => Payment::where('status', 'diterima')->count(),
+            'dana' => Payment::where('status', 'diterima')->sum('amount'),
+        ];
+
+        return view('admin.payments.index', compact('payments', 'stats'));
     }
 
     public function update(Request $request, Payment $payment): RedirectResponse

@@ -18,7 +18,16 @@ class OrderController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('pelanggan.orders.index', compact('orders'));
+        // Ringkasan untuk kartu statistik
+        $mine = Order::where('user_id', auth()->id());
+        $stats = [
+            'total' => (clone $mine)->count(),
+            'aktif' => (clone $mine)->whereIn('status', ['menunggu', 'diterima'])->count(),
+            'selesai' => (clone $mine)->where('status', 'selesai')->count(),
+            'belanja' => (clone $mine)->where('status', 'selesai')->sum('total'),
+        ];
+
+        return view('pelanggan.orders.index', compact('orders', 'stats'));
     }
 
     public function create()

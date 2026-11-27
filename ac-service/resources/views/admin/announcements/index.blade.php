@@ -2,36 +2,39 @@
 @section('title', 'Kelola Pengumuman')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Kelola Pengumuman</h1>
-    <a href="{{ route('admin.pengumuman.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah</a>
-</div>
-<div class="card shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr><th>Judul</th><th>Isi</th><th>Tanggal</th><th>Aksi</th></tr>
-            </thead>
-            <tbody>
-            @forelse($announcements as $a)
-                <tr>
-                    <td>{{ $a->title }}</td>
-                    <td>{{ \Illuminate\Support\Str::limit($a->content, 80) }}</td>
-                    <td>{{ $a->created_at->format('d M Y') }}</td>
-                    <td class="text-nowrap">
-                        <a href="{{ route('admin.pengumuman.edit', $a) }}" class="btn btn-sm btn-warning">Ubah</a>
-                        <form method="POST" action="{{ route('admin.pengumuman.destroy', $a) }}" class="d-inline" data-confirm="Hapus pengumuman ini?">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada pengumuman.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
+@php
+    // Waktu disimpan dalam UTC, ditampilkan dalam WIB
+    $wib = fn ($d, $f) => $d->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
+@endphp
+<div class="page-head">
+    <div>
+        <h1>Kelola Pengumuman</h1>
+        <p>{{ $announcements->total() }} pengumuman untuk pelanggan.</p>
     </div>
+    <a href="{{ route('admin.pengumuman.create') }}" class="btn btn-main"><i class="bi bi-plus-lg"></i> Tambah Pengumuman</a>
 </div>
+
+@forelse($announcements as $a)
+    <div class="list-card">
+        <div class="avatar-lg"><i class="bi bi-megaphone"></i></div>
+        <div class="lc-body">
+            <div class="lc-title">{{ $a->title }}</div>
+            <div class="lc-meta">{{ \Illuminate\Support\Str::limit($a->content, 140) }}</div>
+            <div class="lc-meta"><i class="bi bi-calendar-event"></i>{{ $wib($a->created_at, 'd M Y, H:i') }} WIB</div>
+        </div>
+        <div class="lc-side">
+            <div class="lc-actions">
+                <a href="{{ route('admin.pengumuman.edit', $a) }}" class="btn btn-main">Ubah</a>
+                <form method="POST" action="{{ route('admin.pengumuman.destroy', $a) }}" data-confirm="Hapus pengumuman ini?">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-reject">Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+@empty
+    <div class="empty-state"><i class="bi bi-megaphone"></i>Belum ada pengumuman.</div>
+@endforelse
+
 <div class="mt-3">{{ $announcements->links('pagination::bootstrap-5') }}</div>
 @endsection
