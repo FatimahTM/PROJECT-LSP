@@ -1,47 +1,42 @@
 # Service AC – Aplikasi Pemesanan Jasa Service AC
 
 Aplikasi web pemesanan jasa service AC (proyek uji kompetensi Web Developer, skema 621/UMDP/XI/Q/2022).
-Pelanggan mendaftar, memesan jasa, dan mengonfirmasi pembayaran. Admin memverifikasi semuanya dan mengelola pengumuman.
+Pelanggan mendaftar, memesan jasa, mengonfirmasi pembayaran, dan mengonfirmasi pekerjaan selesai. Admin memverifikasi pendaftaran, pesanan, dan pembayaran, serta mengelola pengumuman.
 
 ## Spesifikasi
 
 | Komponen | Versi / Keterangan |
 |---|---|
-| Bahasa | PHP >= 8.2 |
-| Framework PHP | Laravel 11 atau 12 |
+| Bahasa | PHP 8.3 atau lebih baru |
+| Framework PHP | Laravel 13 |
 | Database | MySQL 8 / MariaDB 10.6+ |
 | Framework CSS | Bootstrap 5.3 (CDN) |
-| Library eksternal | Bootstrap Icons, SweetAlert2 (CDN, untuk alert) |
+| Library eksternal | Bootstrap Icons, SweetAlert2 (CDN, untuk alert), Google Fonts (Inter, Poppins) |
 | Version control | Git + GitHub |
 
 ## Dependensi
 
-- PHP >= 8.2 dengan ekstensi: `pdo_mysql`, `mbstring`, `xml`, `fileinfo`, `curl`
+- PHP 8.3+ dengan ekstensi: `pdo_mysql`, `mbstring`, `xml`, `fileinfo`, `curl`
 - Composer 2
 - MySQL / MariaDB
-- Koneksi internet (Bootstrap & SweetAlert dimuat dari CDN)
+- Koneksi internet (Bootstrap, SweetAlert2, dan font dimuat dari CDN)
 
 ## Instalasi
 
 ```bash
-# 1. Buat project Laravel baru
-composer create-project laravel/laravel ac-service
-cd ac-service
+# 1. Ambil kode dari GitHub
+git clone https://github.com/FatimahTM/PROJECT-LSP.git
+cd PROJECT-LSP/ac-service
 
-# 2. Salin semua file repositori ini ke folder ac-service (timpa jika ditanya)
-#    app/, database/, public/, resources/, routes/
+# 2. Pasang dependensi PHP
+composer install
 
-# 3. Buat database di MySQL
+# 3. Buat file .env dari contoh (Windows: copy, Linux/macOS: cp)
+copy .env.example .env
+php artisan key:generate
+
+# 4. Buat database di MySQL (nama sesuai DB_DATABASE di .env)
 mysql -u root -p -e "CREATE DATABASE ac_service CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-
-# 4. Atur .env
-#    DB_CONNECTION=mysql
-#    DB_HOST=127.0.0.1
-#    DB_PORT=3306
-#    DB_DATABASE=ac_service
-#    DB_USERNAME=root
-#    DB_PASSWORD=
-#    APP_LOCALE=id
 
 # 5. Migrasi + data awal, lalu link storage (untuk bukti transfer)
 php artisan migrate --seed
@@ -65,18 +60,24 @@ Buka http://127.0.0.1:8000.
 
 **Pelanggan**
 - Mendaftar akun, melihat status pendaftaran (`/akun/status`), login
-- Memesan jasa service (`/pesanan/buat`) dan melihat status pesanan (`/pesanan`)
+- Memesan jasa service (`/pesanan/buat`) dan memantau pesanan (`/pesanan`) lewat pelacak progres
 - Konfirmasi pembayaran dengan unggah bukti transfer (`/pesanan/{id}/bayar`)
+- Konfirmasi pekerjaan selesai setelah teknisi datang (`PATCH /pesanan/{id}/selesai`)
 - Melihat pengumuman (`/pengumuman`)
 
 **Admin**
 - Login, memverifikasi pendaftaran akun, pesanan, dan pembayaran (terima/tolak)
+- Ringkasan jumlah data yang perlu ditindaklanjuti di tiap halaman admin
 - Mengelola pengumuman: tambah, ubah, hapus (CRUD)
 
 **Aturan bisnis**
 - Pelanggan baru berstatus `menunggu`; fitur pemesanan baru terbuka setelah admin menerima.
+- Alur status pesanan: `menunggu` → `diterima` → `selesai` (atau `ditolak`).
 - Pembayaran hanya bisa diajukan untuk pesanan berstatus `diterima` dan belum ada pembayaran aktif.
+- Konfirmasi selesai hanya oleh pemilik pesanan, setelah pembayarannya diterima admin.
+- Admin hanya bisa memverifikasi pesanan yang masih `menunggu`.
 - Total pesanan = harga layanan x jumlah unit.
+- Waktu disimpan dalam UTC dan ditampilkan dalam WIB.
 
 ## Cakupan ruang lingkup
 
@@ -84,13 +85,13 @@ Buka http://127.0.0.1:8000.
 |---|---|
 | Laravel | seluruh aplikasi |
 | MySQL, min. 3 tabel | `users`, `services`, `orders`, `payments`, `announcements` |
-| Framework CSS | Bootstrap 5 (`resources/views/layouts/app.blade.php`) |
+| Framework CSS | Bootstrap 5 (`resources/views/layouts/app.blade.php`, `public/css/modern.css`) |
 | Library eksternal | SweetAlert2, Bootstrap Icons |
 | Otentikasi | `AuthController` (register, login, logout) |
-| Otorisasi | middleware `EnsureRole` (admin/pelanggan) dan `EnsureApproved` |
+| Otorisasi | middleware `EnsureRole` (admin/pelanggan) dan `EnsureApproved`; cek pemilik pesanan (403) |
 | CRUD | pengumuman (`Admin\AnnouncementController`), pesanan, pembayaran, pendaftaran |
 | Alert saat bermasalah | SweetAlert2 untuk error validasi, kegagalan simpan (try/catch + log), halaman 403/404/500 |
-| Multimedia | gambar layanan (`public/img`) dan video profil (`public/video/profil.mp4`) di beranda |
+| Multimedia | foto layanan (`public/img`) dan video profil (`public/video/profil.mp4`) di beranda |
 | Version control | repositori GitHub |
 
 ## Struktur database
@@ -98,8 +99,9 @@ Buka http://127.0.0.1:8000.
 ```
 users(id, name, email, password, phone, address, role[admin|pelanggan], status[menunggu|diterima|ditolak])
 services(id, name, description, price, image)
-orders(id, user_id -> users, service_id -> services, service_date, address, quantity, total, note, status, completed_at)
-payments(id, order_id -> orders, bank_name, account_name, amount, proof, status)
+orders(id, user_id -> users, service_id -> services, service_date, address, quantity, total, note,
+       status[menunggu|diterima|ditolak|selesai], completed_at)
+payments(id, order_id -> orders, bank_name, account_name, amount, proof, status[menunggu|diterima|ditolak])
 announcements(id, user_id -> users, title, content)
 ```
 
@@ -110,21 +112,14 @@ app/Http/Controllers/        AuthController, HomeController, CustomerController,
 app/Http/Controllers/Admin/  UserVerification, OrderVerification, PaymentVerification, Announcement
 app/Http/Middleware/         EnsureRole, EnsureApproved
 app/Models/                  User, Service, Order, Payment, Announcement
-database/migrations/         tabel users (tambahan kolom), services, orders, payments, announcements
+database/migrations/         tabel users (tambahan kolom), services, orders, payments, announcements, completed_at
 database/seeders/            DatabaseSeeder (admin, pelanggan, layanan, pengumuman)
-resources/views/             layouts, auth, pelanggan, admin, errors
+resources/views/             layouts, partials, auth, pelanggan, admin, errors
+public/css/modern.css        tema tampilan
+public/js/app.js             filter daftar kartu
 routes/web.php               seluruh route
 ```
 
-## Alur Git (manajemen proyek)
+## Repositori
 
-```bash
-git init
-git add .
-git commit -m "feat: inisialisasi proyek Laravel"
-git branch -M main
-git remote add origin https://github.com/<username>/ac-service.git
-git push -u origin main
-```
-
-Saran commit bertahap: `feat: migrasi dan model`, `feat: otentikasi`, `feat: pemesanan`, `feat: pembayaran`, `feat: panel admin`, `docs: README`.
+https://github.com/FatimahTM/PROJECT-LSP
