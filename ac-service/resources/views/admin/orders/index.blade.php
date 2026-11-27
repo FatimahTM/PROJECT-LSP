@@ -66,6 +66,14 @@
                 </form>
             </div>
         @endif
+        @if($o->status === 'ditolak')
+            <div class="oc-foot">
+                <form method="POST" action="{{ route('admin.orders.destroy', $o) }}" data-confirm="Hapus pesanan #{{ $o->id }}? Data tidak bisa dikembalikan.">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-reject">Hapus Pesanan</button>
+                </form>
+            </div>
+        @endif
     </div>
 @empty
     <div class="empty-state"><i class="bi bi-clipboard-check"></i>Belum ada pesanan.</div>

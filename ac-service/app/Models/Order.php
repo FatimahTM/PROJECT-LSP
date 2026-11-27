@@ -45,4 +45,10 @@ class Order extends Model
         return $this->status === 'diterima'
             && $this->payments()->where('status', 'diterima')->exists();
     }
+
+    /** Pelanggan boleh membatalkan pesanan selama belum diverifikasi admin. */
+    public function canBeCancelled(): bool
+    {
+        return $this->status === 'menunggu';
+    }
 }

@@ -85,4 +85,24 @@ class OrderController extends Controller
 
         return back()->with('success', "Pesanan #{$order->id} dikonfirmasi selesai. Terima kasih!");
     }
+
+    /** Pelanggan membatalkan pesanannya sendiri selama masih menunggu verifikasi admin. */
+    public function cancel(Order $order): RedirectResponse
+    {
+        abort_unless((int) $order->user_id === (int) auth()->id(), 403, 'Pesanan ini bukan milik Anda.');
+
+        if (! $order->canBeCancelled()) {
+            return back()->with('error', 'Pesanan yang sudah diproses admin tidak bisa dibatalkan.');
+        }
+
+        try {
+            $order->delete();
+        } catch (\Throwable $e) {
+            Log::error('Gagal membatalkan pesanan: '.$e->getMessage());
+
+            return back()->with('error', 'Aplikasi bermasalah, pesanan gagal dibatalkan. Coba lagi nanti.');
+        }
+
+        return back()->with('success', "Pesanan #{$order->id} berhasil dibatalkan.");
+    }
 }

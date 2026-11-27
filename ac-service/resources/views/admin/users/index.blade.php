@@ -51,6 +51,14 @@
                     </form>
                 </div>
             @endif
+            @if($u->status === 'ditolak' && $u->orders_count === 0)
+                <div class="lc-actions">
+                    <form method="POST" action="{{ route('admin.users.destroy', $u) }}" data-confirm="Hapus pendaftar {{ $u->name }}? Data tidak bisa dikembalikan.">
+                        @csrf @method('DELETE')
+                        <button class="btn btn-reject">Hapus</button>
+                    </form>
+                </div>
+            @endif
         </div>
     </div>
 @empty

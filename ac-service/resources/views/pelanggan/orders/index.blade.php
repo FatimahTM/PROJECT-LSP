@@ -62,7 +62,7 @@
 
         @include('partials.order-track', ['o' => $o])
 
-        @if($o->canBePaid() || $o->canBeCompleted())
+        @if($o->canBePaid() || $o->canBeCompleted() || $o->canBeCancelled())
             <div class="oc-foot">
                 @if($o->canBePaid())
                     <a href="{{ route('pembayaran.create', $o) }}" class="btn btn-accept">Konfirmasi Bayar</a>
@@ -71,6 +71,12 @@
                     <form method="POST" action="{{ route('pesanan.selesai', $o) }}" data-confirm="Teknisi sudah datang dan pekerjaan sudah selesai?">
                         @csrf @method('PATCH')
                         <button class="btn btn-main">Konfirmasi Selesai</button>
+                    </form>
+                @endif
+                @if($o->canBeCancelled())
+                    <form method="POST" action="{{ route('pesanan.batal', $o) }}" data-confirm="Batalkan pesanan #{{ $o->id }}? Pesanan akan dihapus.">
+                        @csrf @method('DELETE')
+                        <button class="btn btn-reject">Batalkan Pesanan</button>
                     </form>
                 @endif
             </div>

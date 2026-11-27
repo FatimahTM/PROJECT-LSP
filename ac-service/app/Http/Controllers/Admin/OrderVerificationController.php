@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class OrderVerificationController extends Controller
 {
@@ -39,5 +40,23 @@ class OrderVerificationController extends Controller
         $order->update(['status' => $data['status']]);
 
         return back()->with('success', "Pesanan #{$order->id} berhasil di-{$data['status']}.");
+    }
+
+    /** Hapus pesanan yang ditolak (pesanan ditolak tidak punya pembayaran). */
+    public function destroy(Order $order): RedirectResponse
+    {
+        if ($order->status !== 'ditolak') {
+            return back()->with('error', 'Hanya pesanan yang ditolak yang bisa dihapus.');
+        }
+
+        try {
+            $order->delete();
+        } catch (\Throwable $e) {
+            Log::error('Gagal menghapus pesanan: '.$e->getMessage());
+
+            return back()->with('error', 'Aplikasi bermasalah, data gagal dihapus. Coba lagi nanti.');
+        }
+
+        return back()->with('success', "Pesanan #{$order->id} berhasil dihapus.");
     }
 }

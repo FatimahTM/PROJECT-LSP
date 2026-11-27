@@ -45,6 +45,7 @@ Route::middleware(['auth', EnsureRole::class.':pelanggan'])->group(function () {
         Route::get('/pesanan/{order}/bayar', [PaymentController::class, 'create'])->name('pembayaran.create');
         Route::post('/pesanan/{order}/bayar', [PaymentController::class, 'store'])->name('pembayaran.store');
         Route::patch('/pesanan/{order}/selesai', [OrderController::class, 'complete'])->name('pesanan.selesai');
+        Route::delete('/pesanan/{order}', [OrderController::class, 'cancel'])->name('pesanan.batal');
     });
 });
 
@@ -52,9 +53,11 @@ Route::middleware(['auth', EnsureRole::class.':pelanggan'])->group(function () {
 Route::middleware(['auth', EnsureRole::class.':admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pendaftaran', [UserVerificationController::class, 'index'])->name('users.index');
     Route::patch('/pendaftaran/{user}', [UserVerificationController::class, 'update'])->name('users.update');
+    Route::delete('/pendaftaran/{user}', [UserVerificationController::class, 'destroy'])->name('users.destroy');
 
     Route::get('/pesanan', [OrderVerificationController::class, 'index'])->name('orders.index');
     Route::patch('/pesanan/{order}', [OrderVerificationController::class, 'update'])->name('orders.update');
+    Route::delete('/pesanan/{order}', [OrderVerificationController::class, 'destroy'])->name('orders.destroy');
 
     Route::get('/pembayaran', [PaymentVerificationController::class, 'index'])->name('payments.index');
     Route::patch('/pembayaran/{payment}', [PaymentVerificationController::class, 'update'])->name('payments.update');
