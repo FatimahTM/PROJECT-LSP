@@ -3,7 +3,11 @@
 
 @section('content')
 <h1 class="h4 mb-3">Verifikasi Pemesanan Jasa Service</h1>
-@php $colors = ['menunggu' => 'warning', 'diterima' => 'success', 'ditolak' => 'danger']; @endphp
+@php
+    $colors = ['menunggu' => 'warning', 'diterima' => 'success', 'ditolak' => 'danger', 'selesai' => 'primary'];
+    // Waktu disimpan dalam UTC, ditampilkan dalam WIB
+    $wib = fn ($d, $f) => $d->timezone('Asia/Jakarta')->locale('id')->translatedFormat($f);
+@endphp
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -20,7 +24,12 @@
                     <td>{{ $o->quantity }}</td>
                     <td>Rp {{ number_format($o->total, 0, ',', '.') }}</td>
                     <td>{{ $o->address }}</td>
-                    <td><span class="badge text-bg-{{ $colors[$o->status] }}">{{ ucfirst($o->status) }}</span></td>
+                    <td>
+                        <span class="badge text-bg-{{ $colors[$o->status] }}">{{ ucfirst($o->status) }}</span>
+                        @if($o->completed_at)
+                            <br><small class="text-muted">Dikonfirmasi pelanggan<br>{{ $wib($o->completed_at, 'd M Y, H:i') }} WIB</small>
+                        @endif
+                    </td>
                     <td class="text-nowrap">
                         @if($o->status === 'menunggu')
                             <form method="POST" action="{{ route('admin.orders.update', $o) }}" class="d-inline">

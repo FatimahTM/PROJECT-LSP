@@ -8,7 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-/** Pelanggan: membuat pesanan & melihat status pesanan. */
+/** Pelanggan: membuat pesanan, melihat status pesanan, dan konfirmasi selesai. */
 class OrderController extends Controller
 {
     public function index()
@@ -55,5 +55,25 @@ class OrderController extends Controller
 
         return redirect()->route('pesanan.index')
             ->with('success', 'Pesanan berhasil dikirim. Tunggu verifikasi admin.');
+    }
+
+    /** Pelanggan menandai pesanan selesai setelah teknisi datang (hanya pemilik pesanan). */
+    public function complete(Order $order): RedirectResponse
+    {
+        abort_unless((int) $order->user_id === (int) auth()->id(), 403, 'Pesanan ini bukan milik Anda.');
+
+        if (! $order->canBeCompleted()) {
+            return back()->with('error', 'Pesanan ini belum bisa dikonfirmasi selesai.');
+        }
+
+        try {
+            $order->update(['status' => 'selesai', 'completed_at' => now()]);
+        } catch (\Throwable $e) {
+            Log::error('Gagal konfirmasi selesai: '.$e->getMessage());
+
+            return back()->with('error', 'Aplikasi bermasalah, konfirmasi gagal disimpan. Coba lagi nanti.');
+        }
+
+        return back()->with('success', "Pesanan #{$order->id} dikonfirmasi selesai. Terima kasih!");
     }
 }

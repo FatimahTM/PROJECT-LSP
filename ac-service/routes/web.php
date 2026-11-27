@@ -44,6 +44,7 @@ Route::middleware(['auth', EnsureRole::class.':pelanggan'])->group(function () {
         Route::post('/pesanan', [OrderController::class, 'store'])->name('pesanan.store');
         Route::get('/pesanan/{order}/bayar', [PaymentController::class, 'create'])->name('pembayaran.create');
         Route::post('/pesanan/{order}/bayar', [PaymentController::class, 'store'])->name('pembayaran.store');
+        Route::patch('/pesanan/{order}/selesai', [OrderController::class, 'complete'])->name('pesanan.selesai');
     });
 });
 

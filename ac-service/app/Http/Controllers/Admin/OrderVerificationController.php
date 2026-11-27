@@ -12,7 +12,7 @@ class OrderVerificationController extends Controller
     public function index()
     {
         $orders = Order::with(['user', 'service'])
-            ->orderByRaw("FIELD(status, 'menunggu', 'diterima', 'ditolak')")
+            ->orderByRaw("FIELD(status, 'menunggu', 'diterima', 'selesai', 'ditolak')")
             ->latest()
             ->paginate(15);
 
@@ -22,6 +22,11 @@ class OrderVerificationController extends Controller
     public function update(Request $request, Order $order): RedirectResponse
     {
         $data = $request->validate(['status' => ['required', 'in:diterima,ditolak']]);
+
+        // Hanya pesanan yang masih menunggu yang boleh diverifikasi
+        if ($order->status !== 'menunggu') {
+            return back()->with('error', "Pesanan #{$order->id} sudah diverifikasi sebelumnya.");
+        }
 
         $order->update(['status' => $data['status']]);
 

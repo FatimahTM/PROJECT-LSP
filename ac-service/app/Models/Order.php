@@ -9,12 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'user_id', 'service_id', 'service_date', 'address', 'quantity', 'total', 'note', 'status',
+        'user_id', 'service_id', 'service_date', 'address', 'quantity', 'total', 'note', 'status', 'completed_at',
     ];
 
     protected function casts(): array
     {
-        return ['service_date' => 'date'];
+        return ['service_date' => 'date', 'completed_at' => 'datetime'];
     }
 
     public function user(): BelongsTo
@@ -37,5 +37,12 @@ class Order extends Model
     {
         return $this->status === 'diterima'
             && ! $this->payments()->whereIn('status', ['menunggu', 'diterima'])->exists();
+    }
+
+    /** Pelanggan boleh konfirmasi selesai jika pesanan diterima dan pembayarannya sudah diterima admin. */
+    public function canBeCompleted(): bool
+    {
+        return $this->status === 'diterima'
+            && $this->payments()->where('status', 'diterima')->exists();
     }
 }

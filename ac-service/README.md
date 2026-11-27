@@ -98,7 +98,7 @@ Buka http://127.0.0.1:8000.
 ```
 users(id, name, email, password, phone, address, role[admin|pelanggan], status[menunggu|diterima|ditolak])
 services(id, name, description, price, image)
-orders(id, user_id -> users, service_id -> services, service_date, address, quantity, total, note, status)
+orders(id, user_id -> users, service_id -> services, service_date, address, quantity, total, note, status, completed_at)
 payments(id, order_id -> orders, bank_name, account_name, amount, proof, status)
 announcements(id, user_id -> users, title, content)
 ```
