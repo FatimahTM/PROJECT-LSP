@@ -50,7 +50,7 @@
         </div>
         <div class="col-lg-6">
             {{-- Multimedia: video --}}
-            <video class="hero-video" autoplay muted loop playsinline poster="{{ asset('img/cuci-ac.svg') }}">
+            <video class="hero-video" autoplay muted loop playsinline poster="{{ asset('img/cuci-ac.jpg') }}">
                 <source src="{{ asset('video/profil.mp4') }}" type="video/mp4">
                 Browser Anda tidak mendukung video.
             </video>
