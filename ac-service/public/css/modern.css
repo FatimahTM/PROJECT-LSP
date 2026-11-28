@@ -357,3 +357,31 @@ html { scroll-behavior: smooth; }
 
 /* Panel login/daftar */
 .auth-side h3 { font-weight: 800; text-shadow: 0 3px 0 rgba(0, 0, 0, .2), 0 8px 20px rgba(0, 0, 0, .35); }
+
+/* ===== Hiasan latar samping (gumpalan cahaya biru di kiri dan kanan) ===== */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+}
+body::before {
+    width: 460px;
+    height: 460px;
+    left: -140px;
+    top: 140px;
+    background: #bcd3f5;
+    opacity: .75;
+}
+body::after {
+    width: 520px;
+    height: 520px;
+    right: -160px;
+    bottom: 40px;
+    background: #c9d8f8;
+    opacity: .7;
+}
+
