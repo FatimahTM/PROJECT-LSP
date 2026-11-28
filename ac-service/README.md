@@ -123,3 +123,9 @@ routes/web.php               seluruh route
 ## Repositori
 
 https://github.com/FatimahTM/PROJECT-LSP
+
+## Dokumentasi Penggunaan AI
+
+Pengembangan aplikasi ini dibantu AI (Claude) sebagai pendamping belajar: tanya jawab konsep, pencarian penyebab error, dan review kode. Riwayat percakapan lengkap bisa dilihat di sini:
+
+- [Percakapan dengan Claude](https://claude.ai/share/78c4edf4-cd7d-42f7-85d3-0626a2388e0f)
