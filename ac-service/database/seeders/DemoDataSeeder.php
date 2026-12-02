@@ -62,15 +62,19 @@ class DemoDataSeeder extends Seeder
             'ditolak', 'ditolak',
         ];
 
+        // Tanggal pesanan dibuat (hari yang lalu) agar grafik laporan punya tren beberapa bulan
+        $daysAgo = [150, 120, 88, 55, 34, 21, 9, 4, 70, 15];
+
         foreach ($users as $i => $user) {
             $service = $services[$i % $services->count()];
             $quantity = ($i % 3) + 1;
             $total = $service->price * $quantity;
             $scenario = $scenarios[$i];
             $isDone = $scenario === 'selesai';
+            $createdAt = now()->subDays($daysAgo[$i])->setTime(9 + $i % 8, 15);
 
-            // Pesanan selesai dijadwalkan di masa lalu, sisanya di masa depan
-            $serviceDate = $isDone ? now()->subDays(14 - $i * 2) : now()->addDays($i + 1);
+            // Pesanan selesai dikerjakan 3 hari setelah dipesan, sisanya dijadwalkan ke depan
+            $serviceDate = $isDone ? $createdAt->copy()->addDays(3) : now()->addDays($i - 3);
 
             $order = Order::updateOrCreate(
                 ['user_id' => $user->id, 'note' => 'Data contoh #'.($i + 1)],
@@ -84,6 +88,8 @@ class DemoDataSeeder extends Seeder
                     'completed_at' => $isDone ? $serviceDate->copy()->setTime(16, 0) : null,
                 ]
             );
+
+            $this->backdate($order, $createdAt);
 
             // Susun ulang pembayaran pesanan contoh agar sesuai skenario
             $order->payments()->delete();
@@ -99,13 +105,16 @@ class DemoDataSeeder extends Seeder
                 $bank = $banks[$i % count($banks)];
                 $proof = $this->makeProof($i + 1, $n + 1, $bank, $user->name, $total);
 
-                $order->payments()->create([
+                $payment = $order->payments()->create([
                     'bank_name' => $bank,
                     'account_name' => $user->name,
                     'amount' => $total,
                     'proof' => $proof,
                     'status' => $paymentStatus,
                 ]);
+
+                // Dibayar 1 hari setelah pesan (upload ulang 2 hari setelahnya)
+                $this->backdate($payment, $createdAt->copy()->addDays(1 + $n * 2)->addHours(2));
             }
         }
 
@@ -128,6 +137,14 @@ class DemoDataSeeder extends Seeder
                     .'Pesanan pada tanggal tersebut akan dijadwalkan ulang. Selamat Natal dan Tahun Baru!',
             ]
         );
+    }
+
+    /** Ubah created_at/updated_at tanpa memicu timestamp otomatis. */
+    private function backdate(\Illuminate\Database\Eloquent\Model $model, \DateTimeInterface $at): void
+    {
+        $model->timestamps = false;
+        $model->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+        $model->timestamps = true;
     }
 
     /**
@@ -164,7 +181,6 @@ class DemoDataSeeder extends Seeder
             ob_start();
             imagepng($img);
             $png = ob_get_clean();
-            imagedestroy($img);
         } else {
             // Cadangan jika ekstensi GD tidak aktif: gambar 1x1 piksel
             $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');

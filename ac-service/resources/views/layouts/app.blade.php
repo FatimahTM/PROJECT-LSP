@@ -15,6 +15,7 @@
     $nav = [];
     if (auth()->check() && auth()->user()->isAdmin()) {
         $nav = [
+            ['Laporan', 'bi-graph-up-arrow', 'admin.reports.index', ['admin.reports.*']],
             ['Pendaftaran', 'bi-people', 'admin.users.index', ['admin.users.*']],
             ['Pesanan', 'bi-clipboard-check', 'admin.orders.index', ['admin.orders.*']],
             ['Pembayaran', 'bi-wallet2', 'admin.payments.index', ['admin.payments.*']],

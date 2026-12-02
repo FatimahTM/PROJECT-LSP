@@ -385,3 +385,48 @@ body::after {
     opacity: .7;
 }
 
+
+/* ===== Laporan pendapatan (admin) ===== */
+.filter-chips a { background: #fff; color: var(--muted); border-radius: 999px; padding: .45rem 1rem; font-weight: 600; font-size: .85rem; box-shadow: var(--shadow); text-decoration: none; }
+.filter-chips a:hover { color: var(--navy); }
+.filter-chips a.active { background: var(--navy); color: #fff; }
+
+.report-stats .stat b { font-size: 1.45rem; }
+.report-stats .stat.dk b { font-size: 1.45rem; }
+.delta { display: inline-flex; align-items: center; gap: .25rem; margin-top: .35rem; font-size: .75rem; font-weight: 600; color: var(--muted); }
+.delta.up { color: #157347; }
+.delta.down { color: #b42318; }
+.stat.dk .delta, .stat.dk .delta.up, .stat.dk .delta.down { color: #c6d4f0; }
+.stat.dk .delta.up i { color: #7ee2a8; }
+.stat.dk .delta.down i { color: #ffb4b4; }
+.stat.hot .delta { color: #ffd9da; }
+
+.chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.chart-sub { color: var(--muted); font-size: .82rem; margin: .15rem 0 1rem; }
+.chart-box { position: relative; height: 280px; }
+.chart-box-sm { height: 220px; }
+.chart-empty { color: var(--muted); font-size: .88rem; text-align: center; padding: 2.5rem 1rem; }
+.chart-empty i { display: block; font-size: 2rem; color: var(--sky); margin-bottom: .4rem; }
+.report-table td, .report-table th { font-variant-numeric: tabular-nums; }
+.report-table tfoot th { border-top: 1px solid #e9edf4; padding: .85rem .8rem; }
+
+/* Bar horizontal per layanan */
+.hbar { margin-bottom: 1.1rem; }
+.hbar-top { display: flex; justify-content: space-between; gap: .5rem; font-size: .88rem; font-weight: 600; }
+.hbar-top b { color: var(--navy); font-variant-numeric: tabular-nums; }
+.hbar-track { height: 10px; background: var(--sky-2); border-radius: 999px; margin: .4rem 0 .3rem; overflow: hidden; }
+.hbar-fill { height: 100%; background: var(--navy-2); border-radius: 999px; transition: width .6s ease; }
+.hbar small { color: var(--muted); font-size: .75rem; }
+
+/* Bar tersegmentasi status pesanan */
+.seg-bar { display: flex; gap: 2px; height: 28px; margin-bottom: 1rem; }
+.seg { display: flex; align-items: center; padding-left: .5rem; border-radius: 4px; min-width: 6px; color: #fff; font-size: .75rem; font-weight: 700; }
+.seg-selesai { background: #2f5fb3; }
+.seg-diterima { background: #1f8a54; }
+.seg-menunggu { background: #c27e00; }
+.seg-ditolak { background: #c93a3a; }
+.seg-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
+.seg-legend li { display: flex; align-items: center; gap: .55rem; font-size: .88rem; }
+.seg-legend .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.seg-legend b { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--navy); }
+.seg-menunggu { color: #1d1d1d; }

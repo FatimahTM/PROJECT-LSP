@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\OrderVerificationController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\UserVerificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
@@ -51,6 +52,8 @@ Route::middleware(['auth', EnsureRole::class.':pelanggan'])->group(function () {
 
 // Admin
 Route::middleware(['auth', EnsureRole::class.':admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+
     Route::get('/pendaftaran', [UserVerificationController::class, 'index'])->name('users.index');
     Route::patch('/pendaftaran/{user}', [UserVerificationController::class, 'update'])->name('users.update');
     Route::delete('/pendaftaran/{user}', [UserVerificationController::class, 'destroy'])->name('users.destroy');
