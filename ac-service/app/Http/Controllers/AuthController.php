@@ -56,7 +56,10 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return Auth::user()->isAdmin()
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        return $user->isAdmin()
             ? redirect()->route('admin.users.index')
             : redirect()->route('akun.status');
     }

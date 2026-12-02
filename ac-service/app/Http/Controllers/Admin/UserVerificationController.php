@@ -16,7 +16,7 @@ class UserVerificationController extends Controller
             ->withCount('orders')
             ->orderByRaw("FIELD(status, 'menunggu', 'diterima', 'ditolak')")
             ->latest()
-            ->paginate(15);
+            ->paginate(10);
 
         // Ringkasan untuk kartu statistik
         $base = User::where('role', 'pelanggan');

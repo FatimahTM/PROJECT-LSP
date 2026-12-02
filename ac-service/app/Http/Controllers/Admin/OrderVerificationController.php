@@ -15,7 +15,7 @@ class OrderVerificationController extends Controller
         $orders = Order::with(['user', 'service', 'payments'])
             ->orderByRaw("FIELD(status, 'menunggu', 'diterima', 'selesai', 'ditolak')")
             ->latest()
-            ->paginate(15);
+            ->paginate(10);
 
         // Ringkasan untuk kartu statistik
         $stats = [

@@ -1,0 +1,177 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Announcement;
+use App\Models\Order;
+use App\Models\Service;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Data contoh: 10 akun pelanggan, 10 pesanan (selesai/diterima/ditolak)
+ * beserta bukti bayarnya, dan 2 pengumuman.
+ * Aman dijalankan berulang (tidak membuat data ganda):
+ *   php artisan db:seed --class=DemoDataSeeder
+ */
+class DemoDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $customers = [
+            ['Frida', '081300000001', 'Jl. Merdeka No. 10, Palembang'],
+            ['Cio', '081300000002', 'Jl. Sudirman No. 21, Palembang'],
+            ['Ivan', '081300000003', 'Jl. Kapten Rivai No. 5, Palembang'],
+            ['Chandra', '081300000004', 'Jl. Demang Lebar Daun No. 8, Palembang'],
+            ['Dewi', '081300000005', 'Jl. Basuki Rahmat No. 14, Palembang'],
+            ['Rizky', '081300000006', 'Jl. Veteran No. 3, Palembang'],
+            ['Sari', '081300000007', 'Jl. Angkatan 45 No. 17, Palembang'],
+            ['Budi', '081300000008', 'Jl. Kolonel Atmo No. 9, Palembang'],
+            ['Nadia', '081300000009', 'Jl. R. Sukamto No. 30, Palembang'],
+            ['Yoga', '081300000010', 'Jl. Mayor Ruslan No. 12, Palembang'],
+        ];
+
+        $users = [];
+        foreach ($customers as [$name, $phone, $address]) {
+            $users[] = User::updateOrCreate(
+                ['email' => strtolower($name).'@gmail.com'],
+                [
+                    'name' => $name,
+                    'password' => '654321',
+                    'phone' => $phone,
+                    'address' => $address,
+                    'role' => 'pelanggan',
+                    'status' => 'diterima',
+                ]
+            );
+        }
+
+        $services = Service::orderBy('id')->get();
+        $banks = ['BCA', 'BRI', 'Mandiri', 'BNI', 'BSI'];
+
+        // Skenario tiap pesanan:
+        //   selesai          → bayar diterima admin, pelanggan sudah konfirmasi selesai
+        //   diterima+lunas   → bayar diterima admin, menunggu konfirmasi selesai pelanggan
+        //   diterima+cek     → bukti bayar menunggu verifikasi admin
+        //   diterima+ulang   → bukti pertama ditolak, pelanggan upload ulang (menunggu)
+        //   ditolak          → pesanan ditolak admin, tanpa pembayaran
+        $scenarios = [
+            'selesai', 'selesai', 'selesai', 'selesai',
+            'diterima+lunas', 'diterima+lunas', 'diterima+cek', 'diterima+ulang',
+            'ditolak', 'ditolak',
+        ];
+
+        foreach ($users as $i => $user) {
+            $service = $services[$i % $services->count()];
+            $quantity = ($i % 3) + 1;
+            $total = $service->price * $quantity;
+            $scenario = $scenarios[$i];
+            $isDone = $scenario === 'selesai';
+
+            // Pesanan selesai dijadwalkan di masa lalu, sisanya di masa depan
+            $serviceDate = $isDone ? now()->subDays(14 - $i * 2) : now()->addDays($i + 1);
+
+            $order = Order::updateOrCreate(
+                ['user_id' => $user->id, 'note' => 'Data contoh #'.($i + 1)],
+                [
+                    'service_id' => $service->id,
+                    'service_date' => $serviceDate->toDateString(),
+                    'address' => $user->address,
+                    'quantity' => $quantity,
+                    'total' => $total,
+                    'status' => $isDone ? 'selesai' : explode('+', $scenario)[0],
+                    'completed_at' => $isDone ? $serviceDate->copy()->setTime(16, 0) : null,
+                ]
+            );
+
+            // Susun ulang pembayaran pesanan contoh agar sesuai skenario
+            $order->payments()->delete();
+
+            $paymentStatuses = match ($scenario) {
+                'selesai', 'diterima+lunas' => ['diterima'],
+                'diterima+cek' => ['menunggu'],
+                'diterima+ulang' => ['ditolak', 'menunggu'],
+                default => [],
+            };
+
+            foreach ($paymentStatuses as $n => $paymentStatus) {
+                $bank = $banks[$i % count($banks)];
+                $proof = $this->makeProof($i + 1, $n + 1, $bank, $user->name, $total);
+
+                $order->payments()->create([
+                    'bank_name' => $bank,
+                    'account_name' => $user->name,
+                    'amount' => $total,
+                    'proof' => $proof,
+                    'status' => $paymentStatus,
+                ]);
+            }
+        }
+
+        $admin = User::where('role', 'admin')->first();
+
+        Announcement::firstOrCreate(
+            ['title' => 'Promo Diskon Cuci AC 20%'],
+            [
+                'user_id' => $admin->id,
+                'content' => 'Dapatkan diskon 20% untuk layanan Cuci AC selama bulan Desember. '
+                    .'Berlaku untuk semua pelanggan terdaftar, minimal 2 unit AC per pesanan.',
+            ]
+        );
+
+        Announcement::firstOrCreate(
+            ['title' => 'Libur Natal dan Tahun Baru'],
+            [
+                'user_id' => $admin->id,
+                'content' => 'Layanan Service AC libur pada 24–26 Desember dan 31 Desember–1 Januari. '
+                    .'Pesanan pada tanggal tersebut akan dijadwalkan ulang. Selamat Natal dan Tahun Baru!',
+            ]
+        );
+    }
+
+    /**
+     * Buat gambar bukti transfer sederhana di storage/app/public/bukti-bayar
+     * dan kembalikan path-nya (format sama seperti upload asli).
+     */
+    private function makeProof(int $order, int $attempt, string $bank, string $name, int $amount): string
+    {
+        $path = "bukti-bayar/contoh-{$order}-{$attempt}.png";
+
+        if (function_exists('imagecreatetruecolor')) {
+            $img = imagecreatetruecolor(420, 260);
+            $white = imagecolorallocate($img, 255, 255, 255);
+            $blue = imagecolorallocate($img, 13, 110, 253);
+            $dark = imagecolorallocate($img, 33, 37, 41);
+            $green = imagecolorallocate($img, 25, 135, 84);
+
+            imagefilledrectangle($img, 0, 0, 420, 260, $white);
+            imagefilledrectangle($img, 0, 0, 420, 50, $blue);
+            imagestring($img, 5, 20, 17, "BUKTI TRANSFER - {$bank}", $white);
+
+            $lines = [
+                'Tanggal  : '.now()->format('d-m-Y H:i'),
+                'Dari     : '.$name,
+                'Ke       : Service AC (1234567890)',
+                'Nominal  : Rp '.number_format($amount, 0, ',', '.'),
+                'Ref      : TRX'.str_pad((string) ($order * 10 + $attempt), 8, '0', STR_PAD_LEFT),
+            ];
+            foreach ($lines as $k => $line) {
+                imagestring($img, 4, 20, 70 + $k * 26, $line, $dark);
+            }
+            imagestring($img, 5, 20, 220, 'TRANSAKSI BERHASIL', $green);
+
+            ob_start();
+            imagepng($img);
+            $png = ob_get_clean();
+            imagedestroy($img);
+        } else {
+            // Cadangan jika ekstensi GD tidak aktif: gambar 1x1 piksel
+            $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        }
+
+        Storage::disk('public')->put($path, $png);
+
+        return $path;
+    }
+}

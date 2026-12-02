@@ -70,5 +70,7 @@ class DatabaseSeeder extends Seeder
             'title' => 'Selamat datang di Service AC',
             'content' => 'Pendaftaran akun diverifikasi admin dalam 1x24 jam. Pembayaran dilakukan setelah pesanan diterima.',
         ]);
+
+        $this->call(DemoDataSeeder::class);
     }
 }
