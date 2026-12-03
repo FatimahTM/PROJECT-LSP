@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "name": "Cuci AC",
+        "description": "Pembersihan indoor dan outdoor unit agar dingin kembali maksimal.",
+        "price": 75000,
+        "image": "img/cuci-ac.jpg",
+        "created_at": "2026-12-03 02:55:50",
+        "updated_at": "2026-12-03 02:55:50"
+    },
+    {
+        "id": 2,
+        "name": "Isi Freon",
+        "description": "Pengisian freon R32/R410 lengkap dengan pengecekan kebocoran.",
+        "price": 250000,
+        "image": "img/isi-freon.jpg",
+        "created_at": "2026-12-03 02:55:50",
+        "updated_at": "2026-12-03 02:55:50"
+    },
+    {
+        "id": 3,
+        "name": "Bongkar Pasang AC",
+        "description": "Pemindahan atau pemasangan unit AC baru oleh teknisi berpengalaman.",
+        "price": 350000,
+        "image": "img/bongkar-pasang.jpg",
+        "created_at": "2026-12-03 02:55:50",
+        "updated_at": "2026-12-03 02:55:50"
+    }
+]

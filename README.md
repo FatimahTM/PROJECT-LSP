@@ -48,6 +48,21 @@ php artisan serve
 
 Buka http://127.0.0.1:8000.
 
+## Pindah komputer tanpa kehilangan data
+
+Database tidak ikut Git, jadi data (akun, password yang sudah diganti, pesanan, pembayaran, pengumuman, bukti transfer) perlu disimpan dulu ke folder `ac-service/database/data` yang ikut di-commit.
+
+```bash
+# Di komputer lama, setiap selesai bekerja
+php artisan data:export
+git add . && git commit -m "update data" && git push
+
+# Di komputer baru (setelah langkah instalasi 1-5 di atas), atau setelah git pull
+php artisan data:import
+```
+
+`data:import` mengganti isi database dengan isi `database/data`. Data yang belum di-export di komputer itu akan hilang.
+
 ## Akun contoh (hasil seeder)
 
 | Peran | Email | Password | Status |

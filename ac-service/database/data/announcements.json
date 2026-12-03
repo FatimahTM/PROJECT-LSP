@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "user_id": 1,
+        "title": "Selamat datang di Service AC",
+        "content": "Pendaftaran akun diverifikasi admin dalam 1x24 jam. Pembayaran dilakukan setelah pesanan diterima.",
+        "created_at": "2026-12-03 02:55:50",
+        "updated_at": "2026-12-03 02:55:50"
+    },
+    {
+        "id": 2,
+        "user_id": 1,
+        "title": "Promo Diskon Cuci AC 20%",
+        "content": "Dapatkan diskon 20% untuk layanan Cuci AC selama bulan Desember. Berlaku untuk semua pelanggan terdaftar, minimal 2 unit AC per pesanan.",
+        "created_at": "2026-12-03 02:55:53",
+        "updated_at": "2026-12-03 02:55:53"
+    },
+    {
+        "id": 3,
+        "user_id": 1,
+        "title": "Libur Natal dan Tahun Baru",
+        "content": "Layanan Service AC libur pada 24–26 Desember dan 31 Desember–1 Januari. Pesanan pada tanggal tersebut akan dijadwalkan ulang. Selamat Natal dan Tahun Baru!",
+        "created_at": "2026-12-03 02:55:53",
+        "updated_at": "2026-12-03 02:55:53"
+    }
+]
