@@ -7,7 +7,7 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-3">Tambah Pengumuman</h1>
-                <form method="POST" action="{{ route('admin.pengumuman.store') }}">
+                <form method="POST" action="{{ route('admin.pengumuman.store') }}" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
                         <label class="form-label" for="title">Judul</label>
@@ -17,6 +17,13 @@
                         <label class="form-label" for="content">Isi</label>
                         <textarea id="content" name="content" rows="5" class="form-control" required>{{ old('content') }}</textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="image">Gambar <span class="text-muted">(opsional)</span></label>
+                        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="form-control @error('image') is-invalid @enderror" data-preview="#image-preview">
+                        <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
+                        @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <img id="image-preview" class="announce-img-preview mt-2 d-none" alt="Pratinjau gambar">
+                    </div>
                     <button class="btn btn-primary">Simpan</button>
                     <a href="{{ route('admin.pengumuman.index') }}" class="btn btn-link">Batal</a>
                 </form>
@@ -24,4 +31,5 @@
         </div>
     </div>
 </div>
+@include('admin.announcements._image-preview')
 @endsection

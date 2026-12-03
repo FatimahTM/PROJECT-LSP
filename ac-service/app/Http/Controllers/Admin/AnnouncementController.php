@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 /** CRUD pengumuman oleh admin. */
 class AnnouncementController extends Controller
@@ -26,6 +27,10 @@ class AnnouncementController extends Controller
     {
         $data = $this->validated($request);
 
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('pengumuman', 'public');
+        }
+
         Announcement::create($data + ['user_id' => auth()->id()]);
 
         return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman ditambahkan.');
@@ -38,13 +43,31 @@ class AnnouncementController extends Controller
 
     public function update(Request $request, Announcement $pengumuman): RedirectResponse
     {
-        $pengumuman->update($this->validated($request));
+        $data = $this->validated($request);
+        $oldImage = $pengumuman->image;
+
+        if ($request->hasFile('image')) {
+            // Ganti gambar lama dengan yang baru
+            $data['image'] = $request->file('image')->store('pengumuman', 'public');
+        } elseif ($request->boolean('remove_image')) {
+            $data['image'] = null;
+        }
+
+        $pengumuman->update($data);
+
+        if ($oldImage && $oldImage !== $pengumuman->image) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman diubah.');
     }
 
     public function destroy(Announcement $pengumuman): RedirectResponse
     {
+        if ($pengumuman->image) {
+            Storage::disk('public')->delete($pengumuman->image);
+        }
+
         $pengumuman->delete();
 
         return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman dihapus.');
@@ -55,6 +78,11 @@ class AnnouncementController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'content' => ['required', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Gambar harus berformat JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 2 MB.',
         ]);
     }
 }

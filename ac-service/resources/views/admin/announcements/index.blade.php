@@ -16,7 +16,11 @@
 
 @forelse($announcements as $a)
     <div class="list-card">
-        <div class="avatar-lg"><i class="bi bi-megaphone"></i></div>
+        @if($a->image)
+            <img src="{{ $a->image_url }}" class="announce-thumb" alt="{{ $a->title }}" data-zoom="{{ $a->title }}">
+        @else
+            <div class="avatar-lg"><i class="bi bi-megaphone"></i></div>
+        @endif
         <div class="lc-body">
             <div class="lc-title">{{ $a->title }}</div>
             <div class="lc-meta">{{ \Illuminate\Support\Str::limit($a->content, 140) }}</div>

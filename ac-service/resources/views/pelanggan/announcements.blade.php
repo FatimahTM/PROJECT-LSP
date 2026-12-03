@@ -23,6 +23,9 @@
 @else
     @if($featured)
         <article class="news-hero">
+            @if($featured->image)
+                <img src="{{ $featured->image_url }}" class="news-hero-img" alt="{{ $featured->title }}" data-zoom="{{ $featured->title }}">
+            @endif
             <div>
                 <span class="news-tag"><i class="bi bi-stars"></i> Terbaru</span>
                 <h2>{{ $featured->title }}</h2>
@@ -35,13 +38,18 @@
                     </div>
                 </div>
             </div>
-            <div class="news-hero-icon"><i class="bi bi-megaphone"></i></div>
+            @unless($featured->image)
+                <div class="news-hero-icon"><i class="bi bi-megaphone"></i></div>
+            @endunless
         </article>
     @endif
 
     <div class="news-grid">
         @foreach($rest as $a)
             <article class="news-card">
+                @if($a->image)
+                    <img src="{{ $a->image_url }}" class="news-card-img" alt="{{ $a->title }}" data-zoom="{{ $a->title }}">
+                @endif
                 <div class="news-top">
                     <span class="news-date"><i class="bi bi-calendar-event"></i>{{ $wib($a->created_at, 'd M Y') }}</span>
                     @if($a->created_at->gt(now()->subDays(3)))

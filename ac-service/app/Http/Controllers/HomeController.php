@@ -14,7 +14,8 @@ class HomeController extends Controller
     {
         return view('welcome', [
             'services' => Service::orderBy('price')->get(),
-            'announcements' => Announcement::latest()->take(3)->get(),
+            // Dashboard hanya menampilkan 6 pengumuman terbaru (pas untuk grid 3/2/1 kolom)
+            'announcements' => Announcement::latest()->take(6)->get(),
             'badges' => $this->badges(),
         ]);
     }

@@ -108,16 +108,25 @@
 
 {{-- Pengumuman --}}
 <h2 class="section-title" id="pengumuman">Pengumuman Terbaru</h2>
-@forelse($announcements as $a)
-    <div class="info-card mb-2">
-        <span class="info-icon"><i class="bi bi-megaphone"></i></span>
-        <div>
-            <strong>{{ $a->title }}</strong>
-            <div>{{ $a->content }}</div>
-            <small class="text-muted">{{ $a->created_at->format('d M Y') }}</small>
-        </div>
-    </div>
-@empty
+@if($announcements->isEmpty())
     <p class="text-muted">Belum ada pengumuman.</p>
-@endforelse
+@else
+    <div class="announce-grid">
+        @foreach($announcements as $a)
+            <div class="info-card announce-card">
+                {{-- Gambar mengikuti bentuk ikon; tanpa gambar tampil ikon megaphone --}}
+                @if($a->image)
+                    <img src="{{ $a->image_url }}" class="info-icon announce-icon-img" alt="{{ $a->title }}" data-zoom="{{ $a->title }}" title="Klik untuk memperbesar">
+                @else
+                    <span class="info-icon"><i class="bi bi-megaphone"></i></span>
+                @endif
+                <div class="announce-body">
+                    <strong>{{ $a->title }}</strong>
+                    <p title="{{ $a->content }}">{{ $a->content }}</p>
+                    <small class="text-muted">{{ $a->created_at->format('d M Y') }}</small>
+                </div>
+            </div>
+        @endforeach
+    </div>
+@endif
 @endsection

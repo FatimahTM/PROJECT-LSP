@@ -15,3 +15,19 @@ document.querySelectorAll('.filter-chips').forEach(function (box) {
         if (em) em.style.display = any ? 'none' : '';
     });
 });
+
+// Klik gambar bertanda data-zoom untuk melihatnya dalam ukuran besar
+document.addEventListener('click', function (e) {
+    var img = e.target.closest('img[data-zoom]');
+    if (!img || typeof Swal === 'undefined') return;
+    e.preventDefault();
+    Swal.fire({
+        imageUrl: img.currentSrc || img.src,
+        imageAlt: img.alt,
+        title: img.dataset.zoom || '',
+        width: 'min(900px, 95vw)',
+        showConfirmButton: false,
+        showCloseButton: true,
+        customClass: { image: 'zoom-img' }
+    });
+});

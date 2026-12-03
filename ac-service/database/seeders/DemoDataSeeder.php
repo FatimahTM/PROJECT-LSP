@@ -137,6 +137,63 @@ class DemoDataSeeder extends Seeder
                     .'Pesanan pada tanggal tersebut akan dijadwalkan ulang. Selamat Natal dan Tahun Baru!',
             ]
         );
+
+        $this->seedDashboardAnnouncements($admin);
+    }
+
+    /**
+     * 5 pengumuman terbaru untuk dashboard: 3 bergambar, 2 tanpa gambar.
+     * Gambar disalin dari public/img ke storage/app/public/pengumuman.
+     */
+    private function seedDashboardAnnouncements(User $admin): void
+    {
+        $items = [
+            // [judul, isi, gambar di public/img atau null]
+            ['Promo Cuci AC Akhir Tahun',
+                'Cuci AC sekarang lebih hemat! Pesan layanan Cuci AC sebelum 31 Desember dan dapatkan '
+                .'pengecekan kondisi unit secara gratis. Kuota teknisi terbatas setiap harinya.',
+                'cuci-ac.jpg'],
+            ['Jam Operasional Teknisi',
+                'Teknisi melayani kunjungan setiap Senin–Sabtu pukul 08.00–17.00 WIB. '
+                .'Pesanan yang masuk pada hari Minggu akan diproses pada hari kerja berikutnya.',
+                null],
+            ['AC Kurang Dingin? Cek Freon Sekarang',
+                'AC yang hanya mengeluarkan angin atau kurang dingin bisa jadi tanda freon berkurang. '
+                .'Pesan layanan Isi Freon agar teknisi kami memeriksa dan mengisi ulang sesuai kebutuhan.',
+                'isi-freon.jpg'],
+            ['Tips Hemat Listrik Saat Memakai AC',
+                'Atur suhu AC di 24–26°C, tutup pintu dan jendela saat AC menyala, dan bersihkan filter '
+                .'secara rutin minimal sebulan sekali agar AC bekerja lebih ringan dan tagihan listrik lebih hemat.',
+                null],
+            ['Layanan Bongkar Pasang untuk Pindahan',
+                'Pindah rumah atau kantor? Serahkan pembongkaran dan pemasangan AC kepada teknisi kami '
+                .'agar unit tetap aman, pipa tidak bocor, dan AC langsung dingin di tempat baru.',
+                'bongkar-pasang.jpg'],
+        ];
+
+        foreach ($items as $i => [$title, $content, $image]) {
+            $announcement = Announcement::firstOrCreate(
+                ['title' => $title],
+                ['user_id' => $admin->id, 'content' => $content, 'image' => $image ? $this->copyAnnouncementImage($image) : null]
+            );
+
+            // Urutkan selang-seling: bergambar, tanpa gambar, ... (item pertama paling baru)
+            if ($announcement->wasRecentlyCreated) {
+                $this->backdate($announcement, now()->subMinutes($i + 1));
+            }
+        }
+    }
+
+    /** Salin gambar dari public/img ke disk public, kembalikan path-nya. */
+    private function copyAnnouncementImage(string $file): string
+    {
+        $path = 'pengumuman/contoh-'.$file;
+
+        if (! Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->put($path, file_get_contents(public_path('img/'.$file)));
+        }
+
+        return $path;
     }
 
     /** Ubah created_at/updated_at tanpa memicu timestamp otomatis. */
